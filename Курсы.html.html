@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>КурсМаг — Система продажи образовательных курсов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(0px);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4);
+            margin-bottom: 24px;
+            color: #0f172a;
+            transition: all 0.2s;
+        }
+
+        .login-card {
+            max-width: 460px;
+            margin: 80px auto;
+            background: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+        }
+
+        .company-name {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2c3e66, #4f46e5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f1f5f9;
+            padding: 6px 18px;
+            border-radius: 60px;
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.02), 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .role-badge {
+            background: #1e293b;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 44px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-primary {
+            background: #2c3e66;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e2a4a;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-success {
+            background: #0f7b3a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0b5e2e;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #0f172a;
+            position: sticky;
+            top: 0;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #fef9e3;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 560px;
+            overflow-y: auto;
+            border-radius: 24px;
+        }
+
+        .high-discount-row {
+            background-color: #c6f7d0 !important;
+        }
+        .high-discount-row td {
+            color: #0a2b1c;
+            font-weight: 500;
+        }
+        
+        .out-of-stock-row {
+            background-color: #ffe1db !important;
+        }
+        .out-of-stock-row td {
+            color: #7f2d1f;
+        }
+
+        .discounted-price {
+            text-decoration: line-through;
+            color: #b91c1c;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        .final-price {
+            font-weight: 800;
+            color: #0f7b3a;
+            font-size: 1rem;
+        }
+
+        .course-image {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 18px;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: #4338ca;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-actions button {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            background: #f1f5f9;
+            padding: 16px 20px;
+            border-radius: 48px;
+        }
+
+        .filter-bar input, .filter-bar select {
+            width: auto;
+            min-width: 160px;
+            background: white;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 28px;
+            border-radius: 36px;
+            width: 600px;
+            max-width: 94%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stock-warning {
+            font-weight: 800;
+            color: #b91c1c;
+        }
+
+        .course-badge {
+            background: #e0f2fe;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .image-preview {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .image-preview img {
+            max-width: 120px;
+            max-height: 120px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+            padding: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 12px;
+            }
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+            .filter-bar {
+                flex-direction: column;
+            }
+            .filter-bar input, .filter-bar select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // ========== БАЗА ДАННЫХ: КУРСЫ С ПОДДЕРЖКОЙ ИЗОБРАЖЕНИЙ ==========
+        
+        function initLocalStorage() {
+            if (!localStorage.getItem('courses')) {
+                const courses = [
+                    { id: 1, name: 'Fullstack JavaScript 2025', category: 'Программирование', description: 'Полный курс: React, Node.js, PostgreSQL', author: 'IT Masters', provider: 'SkillHub', price: 18900, unit: 'доступ', quantity: 45, discount: 15, imageBase64: null },
+                    { id: 2, name: 'UI/UX дизайн с нуля', category: 'Дизайн', description: 'Figma, прототипирование, портфолио', author: 'Design Pro', provider: 'CreativeLab', price: 12500, unit: 'доступ', quantity: 28, discount: 20, imageBase64: null },
+                    { id: 3, name: 'Английский для IT', category: 'Языки', description: 'Технический английский, карьерный рост', author: 'Lingvo School', provider: 'LangWorld', price: 8900, unit: 'доступ', quantity: 0, discount: 5, imageBase64: null },
+                    { id: 4, name: 'Data Science и Python', category: 'Аналитика', description: 'Pandas, NumPy, визуализация', author: 'DataCore', provider: 'EduTech', price: 24500, unit: 'доступ', quantity: 12, discount: 28, imageBase64: null },
+                    { id: 5, name: 'SMM-менеджер PRO', category: 'Маркетинг', description: 'Таргет, контент, копирайтинг', author: 'SocialMag', provider: 'BusinessSchool', price: 9900, unit: 'доступ', quantity: 8, discount: 18, imageBase64: null },
+                    { id: 6, name: 'Кибербезопасность', category: 'Безопасность', description: 'Защита сетей, этичный хакинг', author: 'CyberSkill', provider: 'InfoSec', price: 29900, unit: 'доступ', quantity: 33, discount: 10, imageBase64: null }
+                ];
+                localStorage.setItem('courses', JSON.stringify(courses));
+            }
+            
+            if (!localStorage.getItem('users')) {
+                const users = [
+                    { id: 1, login: 'client', password: '1', role: 'client' },
+                    { id: 2, login: 'manager', password: '1', role: 'manager' },
+                    { id: 3, login: 'admin', password: '1', role: 'admin' }
+                ];
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            if (!localStorage.getItem('nextCourseId')) {
+                localStorage.setItem('nextCourseId', '7');
+            }
+        }
+        
+        function getCourses() {
+            return JSON.parse(localStorage.getItem('courses') || '[]');
+        }
+        
+        function saveCourses(courses) {
+            localStorage.setItem('courses', JSON.stringify(courses));
+        }
+        
+        function addCourse(course) {
+            const courses = getCourses();
+            const nextId = parseInt(localStorage.getItem('nextCourseId') || '7');
+            const newCourse = { ...course, id: nextId };
+            courses.push(newCourse);
+            saveCourses(courses);
+            localStorage.setItem('nextCourseId', (nextId + 1).toString());
+            return newCourse;
+        }
+        
+        function updateCourse(course) {
+            const courses = getCourses();
+            const index = courses.findIndex(c => c.id === course.id);
+            if (index !== -1) {
+                courses[index] = course;
+                saveCourses(courses);
+                return true;
+            }
+            return false;
+        }
+        
+        function deleteCourse(id) {
+            const courses = getCourses();
+            const filtered = courses.filter(c => c.id !== id);
+            saveCourses(filtered);
+            return true;
+        }
+        
+        function getUser(login, password) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            return users.find(u => u.login === login && u.password === password) || null;
+        }
+        
+        function getCourseImageSrc(course) {
+            if (course.imageBase64 && course.imageBase64.startsWith('data:image')) {
+                return course.imageBase64;
+            }
+            // заглушка с первой буквой
+            const short = (course.name?.charAt(0) || 'К').toUpperCase();
+            return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%234f46e5' rx='16'/%3E%3Ctext x='50' y='68' font-size='42' text-anchor='middle' fill='white' font-weight='bold'%3E${short}%3C/text%3E%3C/svg%3E`;
+        }
+        
+        // ========== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ==========
+        let currentUser = null;
+        let currentView = 'login';
+        let courses = [];
+        let loginError = '';
+        let modalCourse = null;
+        let tempImageFile = null; // для временного хранения файла перед сохранением
+        let filterState = {
+            search: '',
+            category: '',
+            sortBy: 'name',
+            sortOrder: 'asc'
+        };
+        
+        let appElement = document.getElementById('app');
+        
+        function loadCourses() {
+            courses = getCourses();
+            render();
+        }
+        
+        function getPriceDisplay(course) {
+            const finalPrice = course.price * (1 - course.discount / 100);
+            if (course.discount > 0) {
+                return `<span class="discounted-price">${course.price.toFixed(2)} руб.</span><span class="final-price">${finalPrice.toFixed(2)} руб.</span>`;
+            }
+            return `<span class="final-price">${course.price.toFixed(2)} руб.</span>`;
+        }
+        
+        function getRowClassName(course) {
+            if (course.quantity === 0) return 'out-of-stock-row';
+            if (course.discount > 15) return 'high-discount-row';
+            return '';
+        }
+        
+        function getFilteredCourses() {
+            let filtered = [...courses];
+            
+            if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'manager')) {
+                if (filterState.search) {
+                    filtered = filtered.filter(c => 
+                        c.name.toLowerCase().includes(filterState.search.toLowerCase()) || 
+                        (c.author && c.author.toLowerCase().includes(filterState.search.toLowerCase()))
+                    );
+                }
+                if (filterState.category) {
+                    filtered = filtered.filter(c => c.category === filterState.category);
+                }
+                if (filterState.sortBy) {
+                    filtered.sort((a, b) => {
+                        let aVal = a[filterState.sortBy];
+                        let bVal = b[filterState.sortBy];
+                        if (filterState.sortBy === 'price') {
+                            aVal = parseFloat(aVal);
+                            bVal = parseFloat(bVal);
+                        }
+                        if (aVal < bVal) return filterState.sortOrder === 'asc' ? -1 : 1;
+                        if (aVal > bVal) return filterState.sortOrder === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                }
+            } else {
+                if (filterState.search) {
+                    filtered = filtered.filter(c => c.name.toLowerCase().includes(filterState.search.toLowerCase()));
+                }
+                if (filterState.category) {
+                    filtered = filtered.filter(c => c.category === filterState.category);
+                }
+                filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+            return filtered;
+        }
+        
+        function getCategories() {
+            return [...new Set(courses.map(c => c.category).filter(Boolean))];
+        }
+        
+        // ========== ОБРАБОТЧИКИ ==========
+        function handleLogin(login, password) {
+            const user = getUser(login, password);
+            if (user) {
+                currentUser = user;
+                currentView = 'courses';
+                loginError = '';
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                loadCourses();
+                render();
+            } else {
+                loginError = 'Неверный логин или пароль';
+                render();
+            }
+        }
+        
+        function handleGuest() {
+            currentUser = { id: 0, login: 'guest', role: 'guest' };
+            currentView = 'courses';
+            loginError = '';
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            loadCourses();
+            render();
+        }
+        
+        function handleLogout() {
+            currentUser = null;
+            currentView = 'login';
+            loginError = '';
+            modalCourse = null;
+            tempImageFile = null;
+            localStorage.removeItem('currentUser');
+            render();
+        }
+        
+        function handleAddCourse() {
+            if (currentUser?.role !== 'admin') return;
+            modalCourse = { unit: 'доступ', discount: 0, quantity: 0, price: 0, imageBase64: null };
+            tempImageFile = null;
+            render();
+        }
+        
+        function handleEditCourse(course) {
+            if (currentUser?.role !== 'admin') return;
+            modalCourse = { ...course };
+            tempImageFile = null;
+            render();
+        }
+        
+        function handleDeleteCourse(id) {
+            if (currentUser?.role !== 'admin') return;
+            if (confirm('Удалить курс навсегда?')) {
+                deleteCourse(id);
+                loadCourses();
+            }
+        }
+        
+        function handleImageUpload(file, callback) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                callback(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function handleSaveCourse() {
+            const name = document.getElementById('modal-name').value;
+            if (!name.trim()) {
+                alert('Введите название курса');
+                return;
+            }
+            
+            const courseData = {
+                id: modalCourse?.id,
+                name: name,
+                category: document.getElementById('modal-category').value,
+                description: document.getElementById('modal-description').value,
+                author: document.getElementById('modal-author').value,
+                provider: document.getElementById('modal-provider').value,
+                price: parseFloat(document.getElementById('modal-price').value) || 0,
+                unit: document.getElementById('modal-unit').value,
+                quantity: parseInt(document.getElementById('modal-quantity').value) || 0,
+                discount: parseFloat(document.getElementById('modal-discount').value) || 0,
+                imageBase64: modalCourse?.imageBase64 || null
+            };
+            
+            if (courseData.id) {
+                updateCourse(courseData);
+            } else {
+                addCourse(courseData);
+            }
+            modalCourse = null;
+            tempImageFile = null;
+            loadCourses();
+        }
+        
+        function handleCloseModal() {
+            modalCourse = null;
+            tempImageFile = null;
+            render();
+        }
+        
+        // ========== РЕНДЕР КОМПОНЕНТОВ ==========
+        
+        function renderLoginForm() {
+            return `
+                <div class="card login-card">
+                    <div style="text-align: center; margin-bottom: 28px;">
+                        <h2 style="font-size: 34px; background: linear-gradient(135deg,#0f172a,#4f46e5); background-clip:text; -webkit-background-clip:text; color:transparent;">КурсМаг</h2>
+                        <p style="color: #334155;">Платформа для управления образовательными курсами</p>
+                    </div>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Логин</label>
+                            <input type="text" id="login-input" placeholder="client / manager / admin" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль</label>
+                            <input type="password" id="password-input" placeholder="пароль: 1">
+                        </div>
+                        ${loginError ? `<div class="error-message">${loginError}</div>` : ''}
+                        <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 14px;">Войти в аккаунт</button>
+                        <button type="button" id="guest-btn" class="btn-secondary" style="width: 100%;">Просмотр каталога (Гость)</button>
+                    </form>
+                    <div style="margin-top: 24px; font-size: 13px; background:#f1f5f9; padding: 12px; border-radius: 24px; text-align: center;">
+                        <p>Тестовые роли: client/1 (покупатель), manager/1 (менеджер склада), admin/1 (полный доступ)</p>
+                        <p>Скидка более 15% - зелёная подсветка. Нет мест - красноватый фон.</p>
+                        <p>Администратор может загружать реальные изображения курсов (JPG, PNG)</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderCoursesTable() {
+            const canManage = currentUser && (currentUser.role === 'admin' || currentUser.role === 'manager');
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            const filtered = getFilteredCourses();
+            const categories = getCategories();
+            const roleDisplay = { admin: 'Администратор', manager: 'Менеджер продаж', client: 'Клиент', guest: 'Гость - просмотр' }[currentUser.role] || 'Пользователь';
+            
+            let filterBarHtml = '';
+            if (canManage) {
+                filterBarHtml = `
+                    <div class="filter-bar">
+                        <input type="text" id="search-input" placeholder="Поиск по названию / автору..." value="${escapeHtml(filterState.search)}">
+                        <select id="category-filter">
+                            <option value="">Все категории</option>
+                            ${categories.map(cat => `<option value="${escapeHtml(cat)}" ${filterState.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+                        </select>
+                        <select id="sort-select">
+                            <option value="name" ${filterState.sortBy === 'name' ? 'selected' : ''}>Сортировка: по названию</option>
+                            <option value="price" ${filterState.sortBy === 'price' ? 'selected' : ''}>Сортировка: по цене</option>
+                            <option value="quantity" ${filterState.sortBy === 'quantity' ? 'selected' : ''}>Сортировка: по местам</option>
+                        </select>
+                        <button id="sort-order-btn" class="btn-secondary">${filterState.sortOrder === 'asc' ? 'Возрастание' : 'Убывание'}</button>
+                    </div>
+                `;
+            } else {
+                filterBarHtml = `
+                    <div class="filter-bar" style="background:#eef2ff;">
+                        <input type="text" id="search-input" placeholder="Поиск курса..." value="${escapeHtml(filterState.search)}">
+                        <select id="category-filter">
+                            <option value="">Все направления</option>
+                            ${categories.map(cat => `<option value="${escapeHtml(cat)}" ${filterState.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }
+            
+            let addButtonHtml = '';
+            if (isAdmin) {
+                addButtonHtml = `
+                    <div style="margin-bottom: 24px;">
+                        <button id="add-course-btn" class="btn-success">Добавить новый курс</button>
+                    </div>
+                `;
+            }
+            
+            let tableHtml = '';
+            if (filtered.length === 0) {
+                tableHtml = `<div style="padding: 40px; text-align:center; background:#fef9c3; border-radius: 32px;">Курсы не найдены. Попробуйте изменить фильтр.</div>`;
+            } else {
+                tableHtml = `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Изображение</th>
+                                    <th>Курс</th>
+                                    <th>Категория</th>
+                                    <th>Описание</th>
+                                    <th>Автор</th>
+                                    <th>Провайдер</th>
+                                    <th>Цена</th>
+                                    <th>Доступ</th>
+                                    <th>Мест</th>
+                                    <th>Скидка</th>
+                                    ${canManage ? '<th>Управление</th>' : ''}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filtered.map(course => `
+                                    <tr class="${getRowClassName(course)}">
+                                        <td><img src="${getCourseImageSrc(course)}" class="course-image" alt="course" onerror="this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2256%22%20height%3D%2256%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%234f46e5%22%20rx%3D%2216%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2242%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-weight%3D%22bold%22%3E${escapeHtml(course.name?.charAt(0) || 'К')}%3C%2Ftext%3E%3C%2Fsvg%3E'"></td>
+                                        <td><strong>${escapeHtml(course.name)}</strong> <span class="course-badge">курс</span></td>
+                                        <td>${escapeHtml(course.category || '—')}</td>
+                                        <td>${escapeHtml(course.description?.slice(0, 55) || '')}${course.description?.length > 55 ? '…' : ''}</td>
+                                        <td>${escapeHtml(course.author || '—')}</td>
+                                        <td>${escapeHtml(course.provider || '—')}</td>
+                                        <td>${getPriceDisplay(course)}</td>
+                                        <td>${escapeHtml(course.unit || 'доступ')}</td>
+                                        <td class="${course.quantity === 0 ? 'stock-warning' : ''}">${course.quantity}</td>
+                                        <td>${course.discount}%</td>
+                                        ${canManage ? `
+                                            <td class="admin-actions">
+                                                <button class="edit-course-btn btn-warning" data-id="${course.id}">Ред.</button>
+                                                <button class="delete-course-btn btn-danger" data-id="${course.id}">Уд.</button>
+                                            </td>
+                                        ` : ''}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="card">
+                    <div class="header">
+                        <div class="logo-area">
+                            <span class="company-name">КурсМаг - Образовательная платформа</span>
+                        </div>
+                        <div class="user-info">
+                            <span class="role-badge">${roleDisplay}</span>
+                            <button id="logout-btn" class="btn-danger">Выйти</button>
+                        </div>
+                    </div>
+                    ${addButtonHtml}
+                    ${filterBarHtml}
+                    ${tableHtml}
+                </div>
+                <div style="text-align: center; margin-top: 18px; font-size: 13px; color: #cbd5e1;">
+                    Условные обозначения: зелёный фон - скидка более 15%, розовый фон - курс полностью распродан (нет мест).
+                    Администратор может загружать реальные изображения для каждого курса.
+                </div>
+            `;
+        }
+        
+        function renderModal() {
+            if (!modalCourse) return '';
+            const isEdit = !!modalCourse.id;
+            const currentImage = modalCourse.imageBase64 ? modalCourse.imageBase64 : null;
+            
+            return `
+                <div class="modal" id="course-modal">
+                    <div class="modal-content">
+                        <h3 style="font-size: 24px; margin-bottom: 16px;">${isEdit ? 'Редактирование курса' : 'Добавление нового курса'}</h3>
+                        <div class="form-group">
+                            <label>Название курса *</label>
+                            <input type="text" id="modal-name" value="${escapeHtml(modalCourse.name || '')}" placeholder="Например: Python для анализа данных">
+                        </div>
+                        <div class="form-group">
+                            <label>Категория</label>
+                            <input type="text" id="modal-category" value="${escapeHtml(modalCourse.category || '')}" placeholder="Программирование / Дизайн / Маркетинг">
+                        </div>
+                        <div class="form-group">
+                            <label>Описание</label>
+                            <textarea id="modal-description" rows="2" placeholder="Краткое описание курса">${escapeHtml(modalCourse.description || '')}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Автор / Ведущий</label>
+                            <input type="text" id="modal-author" value="${escapeHtml(modalCourse.author || '')}">
+                        </div>
+                        <div class="form-group">
+                            <label>Платформа / Провайдер</label>
+                            <input type="text" id="modal-provider" value="${escapeHtml(modalCourse.provider || '')}">
+                        </div>
+                        <div class="form-group">
+                            <label>Цена (руб.)</label>
+                            <input type="number" id="modal-price" value="${modalCourse.price || 0}" step="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Единица (доступ/подписка)</label>
+                            <input type="text" id="modal-unit" value="${escapeHtml(modalCourse.unit || 'доступ')}">
+                        </div>
+                        <div class="form-group">
+                            <label>Доступно мест (количество)</label>
+                            <input type="number" id="modal-quantity" value="${modalCourse.quantity || 0}">
+                        </div>
+                        <div class="form-group">
+                            <label>Скидка (%)</label>
+                            <input type="number" id="modal-discount" value="${modalCourse.discount || 0}" min="0" max="95">
+                        </div>
+                        <div class="form-group">
+                            <label>Изображение курса (JPG, PNG)</label>
+                            <input type="file" id="modal-image" accept="image/jpeg,image/png,image/jpg">
+                            <div id="image-preview-container" class="image-preview">
+                                ${currentImage ? `<img src="${currentImage}" alt="предпросмотр" style="max-width:120px; max-height:120px; border-radius:16px;">` : ''}
+                            </div>
+                            <small style="color: #666;">Выберите файл с компьютера. Поддерживаются JPG и PNG.</small>
+                        </div>
+                        <div style="display: flex; gap: 14px; margin-top: 28px;">
+                            <button id="modal-save-btn" class="btn-success">Сохранить курс</button>
+                            <button id="modal-cancel-btn" class="btn-secondary">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        function render() {
+            let html = '';
+            
+            if (currentView === 'login') {
+                html = renderLoginForm();
+            } else {
+                html = renderCoursesTable();
+            }
+            
+            html += renderModal();
+            
+            appElement.innerHTML = html;
+            
+            // Назначение обработчиков событий
+            if (currentView === 'login') {
+                const form = document.getElementById('login-form');
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const login = document.getElementById('login-input').value;
+                        const password = document.getElementById('password-input').value;
+                        handleLogin(login, password);
+                    });
+                }
+                
+                const guestBtn = document.getElementById('guest-btn');
+                if (guestBtn) {
+                    guestBtn.addEventListener('click', () => handleGuest());
+                }
+            } else {
+                const logoutBtn = document.getElementById('logout-btn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => handleLogout());
+                }
+                
+                const addBtn = document.getElementById('add-course-btn');
+                if (addBtn) {
+                    addBtn.addEventListener('click', () => handleAddCourse());
+                }
+                
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        filterState.search = e.target.value;
+                        render();
+                    });
+                }
+                
+                const categoryFilter = document.getElementById('category-filter');
+                if (categoryFilter) {
+                    categoryFilter.addEventListener('change', (e) => {
+                        filterState.category = e.target.value;
+                        render();
+                    });
+                }
+                
+                const sortSelect = document.getElementById('sort-select');
+                if (sortSelect) {
+                    sortSelect.addEventListener('change', (e) => {
+                        filterState.sortBy = e.target.value;
+                        render();
+                    });
+                }
+                
+                const sortOrderBtn = document.getElementById('sort-order-btn');
+                if (sortOrderBtn) {
+                    sortOrderBtn.addEventListener('click', () => {
+                        filterState.sortOrder = filterState.sortOrder === 'asc' ? 'desc' : 'asc';
+                        render();
+                    });
+                }
+                
+                document.querySelectorAll('.edit-course-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(btn.dataset.id);
+                        const course = courses.find(c => c.id === id);
+                        if (course) handleEditCourse(course);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-course-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(btn.dataset.id);
+                        handleDeleteCourse(id);
+                    });
+                });
+            }
+            
+            // Обработчики модального окна
+            const modalSaveBtn = document.getElementById('modal-save-btn');
+            if (modalSaveBtn) {
+                modalSaveBtn.addEventListener('click', () => {
+                    handleSaveCourse();
+                });
+            }
+            
+            const modalCancelBtn = document.getElementById('modal-cancel-btn');
+            if (modalCancelBtn) {
+                modalCancelBtn.addEventListener('click', () => handleCloseModal());
+            }
+            
+            const modal = document.getElementById('course-modal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) handleCloseModal();
+                });
+            }
+            
+            // Обработчик загрузки изображения
+            const imageInput = document.getElementById('modal-image');
+            if (imageInput) {
+                imageInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg')) {
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            if (modalCourse) {
+                                modalCourse.imageBase64 = ev.target.result;
+                                const previewContainer = document.getElementById('image-preview-container');
+                                if (previewContainer) {
+                                    previewContainer.innerHTML = `<img src="${ev.target.result}" alt="предпросмотр" style="max-width:120px; max-height:120px; border-radius:16px;">`;
+                                }
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    } else if (file) {
+                        alert('Пожалуйста, выберите файл в формате JPG или PNG');
+                        imageInput.value = '';
+                    }
+                });
+            }
+        }
+        
+        // ========== ЗАПУСК ПРИЛОЖЕНИЯ ==========
+        function init() {
+            initLocalStorage();
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                const parsed = JSON.parse(savedUser);
+                if (parsed.role !== 'guest') {
+                    const dbUser = getUser(parsed.login, '1');
+                    if (dbUser) {
+                        currentUser = dbUser;
+                        currentView = 'courses';
+                    } else {
+                        currentUser = parsed;
+                        currentView = 'courses';
+                    }
+                } else {
+                    currentUser = parsed;
+                    currentView = 'courses';
+                }
+            }
+            
+            loadCourses();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
